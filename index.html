@@ -1,123 +1,478 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<title>Exercise Tracker</title>
-<meta name="claude:search" content="A personal workout tracker for logging weights, agility, ballet and cardio sessions. Pick exercises from a searchable library, log sets with a checkmark, use a rest timer, and view history and progress stats. Similar to the Hevy app.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#66737f;--line:#dde3e8;--w:#3558e8;--a:#d9781c;--b:#cc4a79;--c:#14907f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--card:#18222b;--ink:#e8eef3;--mute:#8d9aa6;--line:#273440;--w:#7b93ff;--a:#f0a050;--b:#ef7fa4;--c:#3ec9b4}}
-:root[data-theme="dark"]{--bg:#10171d;--card:#18222b;--ink:#e8eef3;--mute:#8d9aa6;--line:#273440;--w:#7b93ff;--a:#f0a050;--b:#ef7fa4;--c:#3ec9b4}
-*{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;padding-bottom:90px}
-main{max-width:560px;margin:0 auto;padding:16px}
-h1{font-size:26px;margin:4px 0 14px;letter-spacing:-.5px}h2{font-size:18px;margin:18px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{border:0;border-radius:16px;padding:18px 12px;color:#fff;font:600 17px inherit;font-family:inherit;text-align:left;cursor:pointer;min-height:92px}
-.big span{display:block;font-size:30px}
-.big small{font-weight:400;opacity:.85;font-size:12px}
-button{font-family:inherit;cursor:pointer}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:15px}
-.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.full{width:100%;margin-top:8px}
-.row{display:flex;gap:8px;align-items:center}.sp{flex:1}.mute{color:var(--mute);font-size:13px}
-.ex{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.th{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:#fff;flex:none}
-.sets{display:grid;grid-template-columns:26px 1fr 1fr 1fr 44px;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
-.sets input{width:100%;padding:9px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 16px inherit;font-family:inherit;text-align:center}
-.sets .prev{text-align:center}
-.chk{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:18px}
-.chk.on{background:var(--c);border-color:var(--c);color:#fff}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-.tabs button{flex:1;border:0;background:none;color:var(--mute);padding:12px 0;font-size:14px}.tabs .on{color:var(--ink);font-weight:700}
-.timer{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:6}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end}
-.sheet>div{background:var(--bg);width:100%;max-width:560px;margin:0 auto;max-height:85%;overflow:auto;border-radius:18px 18px 0 0;padding:14px}
-.q{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px inherit;font-family:inherit;margin-bottom:8px}
-.item{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:var(--ink);font-size:16px;text-align:left}
-.bars{display:flex;align-items:flex-end;gap:6px;height:90px}.bars div{flex:1;background:var(--w);border-radius:5px 5px 0 0;min-height:2px}
-.bl{display:flex;gap:6px;font-size:11px;color:var(--mute)}.bl span{flex:1;text-align:center}
-textarea{width:100%;height:200px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px monospace}
-</style>
+  <meta charset="utf-8">
+  <title>Exercise Tracker</title>
+  <meta name="claude:search"
+    content="A personal workout tracker for logging weights, agility, ballet and cardio sessions. Pick exercises from a searchable library, log sets with a checkmark, use a rest timer, and view history and progress stats. Similar to the Hevy app.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    :root {
+      --bg: #eef1f4;
+      --card: #fff;
+      --ink: #14202b;
+      --mute: #66737f;
+      --line: #dde3e8;
+      --w: #3558e8;
+      --a: #d9781c;
+      --b: #cc4a79;
+      --c: #14907f;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #10171d;
+        --card: #18222b;
+        --ink: #e8eef3;
+        --mute: #8d9aa6;
+        --line: #273440;
+        --w: #7b93ff;
+        --a: #f0a050;
+        --b: #ef7fa4;
+        --c: #3ec9b4
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #10171d;
+      --card: #18222b;
+      --ink: #e8eef3;
+      --mute: #8d9aa6;
+      --line: #273440;
+      --w: #7b93ff;
+      --a: #f0a050;
+      --b: #ef7fa4;
+      --c: #3ec9b4
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      padding-bottom: 90px
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    h1 {
+      font-size: 26px;
+      margin: 4px 0 14px;
+      letter-spacing: -.5px
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 18px 0 8px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .big {
+      border: 0;
+      border-radius: 16px;
+      padding: 18px 12px;
+      color: #fff;
+      font: 600 17px inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      min-height: 92px
+    }
+
+    .big span {
+      display: block;
+      font-size: 30px
+    }
+
+    .big small {
+      font-weight: 400;
+      opacity: .85;
+      font-size: 12px
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px
+    }
+
+    .btn.p {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink)
+    }
+
+    .btn.full {
+      width: 100%;
+      margin-top: 8px
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .sp {
+      flex: 1
+    }
+
+    .mute {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .ex {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px
+    }
+
+    .th {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: #fff;
+      flex: none
+    }
+
+    .sets {
+      display: grid;
+      grid-template-columns: 26px 1fr 1fr 1fr 44px;
+      gap: 6px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--mute)
+    }
+
+    .sets input {
+      width: 100%;
+      padding: 9px 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 600 16px inherit;
+      font-family: inherit;
+      text-align: center
+    }
+
+    .sets .prev {
+      text-align: center
+    }
+
+    .chk {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--mute);
+      font-size: 18px
+    }
+
+    .chk.on {
+      background: var(--c);
+      border-color: var(--c);
+      color: #fff
+    }
+
+    .tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 5
+    }
+
+    .tabs button {
+      flex: 1;
+      border: 0;
+      background: none;
+      color: var(--mute);
+      padding: 12px 0;
+      font-size: 14px
+    }
+
+    .tabs .on {
+      color: var(--ink);
+      font-weight: 700
+    }
+
+    .timer {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 6
+    }
+
+    .sheet {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      z-index: 10;
+      display: flex;
+      align-items: flex-end
+    }
+
+    .sheet>div {
+      background: var(--bg);
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      max-height: 85%;
+      overflow: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 14px
+    }
+
+    .q {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      font: 16px inherit;
+      font-family: inherit;
+      margin-bottom: 8px
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--line);
+      width: 100%;
+      background: none;
+      border-left: 0;
+      border-right: 0;
+      border-top: 0;
+      color: var(--ink);
+      font-size: 16px;
+      text-align: left
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 90px
+    }
+
+    .bars div {
+      flex: 1;
+      background: var(--w);
+      border-radius: 5px 5px 0 0;
+      min-height: 2px
+    }
+
+    .bl {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--mute)
+    }
+
+    .bl span {
+      flex: 1;
+      text-align: center
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      font: 12px monospace
+    }
+  </style>
 </head>
+
 <body>
-<main id="app"></main>
-<div class="timer" id="timer"><b id="tt">0:00</b><span class="sp mute" style="color:inherit;opacity:.7">Rest</span><button class="btn" onclick="rt(-15)">−15</button><button class="btn" onclick="rt(15)">+15</button><button class="btn" onclick="rt(0,1)">Skip</button></div>
-<nav class="tabs" id="tabs"></nav>
-<div id="modal"></div>
-<script>
-const T={weights:{l:'Weights',e:'🏋️',col:'--w',f:['kg','reps'],rest:90,sub:'Sets × reps'},agility:{l:'Agility',e:'⚡',col:'--a',f:['sec','reps'],rest:45,sub:'Drills & rounds'},ballet:{l:'Ballet',e:'🩰',col:'--b',f:['min','effort 1-10'],rest:0,sub:'Class segments'},cardio:{l:'Cardio',e:'🏃',col:'--c',f:['min','km'],rest:0,sub:'Time & distance'}};
-const GE={Chest:'🛡️',Back:'🧗',Legs:'🦵',Shoulders:'🤷',Arms:'💪',Core:'🎯',Ladder:'🪜',Cones:'🔺',Jumps:'🦘',Barre:'🩰',Centre:'🌀',Pointe:'✨',Run:'🏃',Machine:'🚴',Other:'⭐',Custom:'⭐'};
-const LIB={weights:{Chest:'Bench Press,Incline Dumbbell Press,Chest Fly,Push-up,Cable Crossover',Back:'Deadlift,Pull-up,Barbell Row,Lat Pulldown,Seated Cable Row',Legs:'Squat,Leg Press,Romanian Deadlift,Lunge,Calf Raise,Hip Thrust',Shoulders:'Overhead Press,Lateral Raise,Face Pull,Rear Delt Fly',Arms:'Bicep Curl,Hammer Curl,Tricep Pushdown,Skull Crusher,Dip',Core:'Plank,Hanging Leg Raise,Cable Crunch,Russian Twist'},
-agility:{Ladder:'Ladder In-In-Out,Ladder Icky Shuffle,Ladder Lateral Run',Cones:'5-10-5 Shuttle,T-Drill,Zig-Zag Cone Run,Figure 8',Jumps:'Box Jump,Broad Jump,Lateral Bound,Skater Jump,Jump Rope'},
-ballet:{Barre:'Plié,Tendu,Dégagé,Rond de Jambe,Fondu,Frappé,Grand Battement',Centre:'Adagio,Pirouettes,Petit Allegro,Grand Allegro,Port de Bras',Pointe:'Pointe Barre,Pointe Centre,Relevés',Other:'Warm-up,Stretching,Variation Rehearsal'},
-cardio:{Run:'Run,Treadmill,Trail Run,Intervals',Machine:'Cycling,Rowing,Elliptical,Stair Climber',Other:'Swim,Walk,Hike,HIIT'}};
-let S;try{S=JSON.parse(localStorage.getItem('sl1'))}catch(e){}
-S=S||{unit:'kg',custom:[],hist:[],act:null};
-const save=()=>{try{localStorage.setItem('sl1',JSON.stringify(S))}catch(e){}};
-let view='log',sheet=null,armed=null,rEnd=0;
-const $=id=>document.getElementById(id);
-const col=t=>`var(${T[t].col})`;
-const fl=(t,i)=>t==='weights'&&i===0?S.unit:T[t].f[i];
-function lib(t){const o=[];for(const g in LIB[t])LIB[t][g].split(',').forEach(n=>o.push({n,g}));S.custom.filter(c=>c.t===t).forEach(c=>o.push({n:c.n,g:'Custom'}));return o}
-function prev(t,n){for(const h of S.hist){const it=h.items.find(x=>x.n===n&&h.t===t);if(it)return it.sets.filter(s=>s.d)}return[]}
-const e1=s=>s.b>0&&s.a>0?s.a*(1+s.b/30):0;
-const fmt=d=>new Date(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-function start(t){S.act={t,st:Date.now(),items:[]};save();view='log';sheet='pick';draw()}
-function add(n,g){const t=S.act.t,p=prev(t,n),l=p[p.length-1];S.act.items.push({n,g,sets:[{a:l?l.a:'',b:l?l.b:'',d:0}]});sheet=null;save();draw()}
-function addSet(i){const it=S.act.items[i],l=it.sets[it.sets.length-1];it.sets.push({a:l.a,b:l.b,d:0});save();draw()}
-function inp(i,j,k,v){S.act.items[i].sets[j][k]=v===''?'':+v;save()}
-function chk(i,j){const s=S.act.items[i].sets[j];s.d=s.d?0:1;if(s.d&&T[S.act.t].rest)rEnd=Date.now()+T[S.act.t].rest*1000;save();draw()}
-function rt(d,x){rEnd=x?0:Math.max(Date.now(),rEnd)+d*1000}
-function arm(k,fn){if(armed===k){armed=null;fn()}else{armed=k;draw();setTimeout(()=>{if(armed===k){armed=null;draw()}},3000)}}
-function finish(){const a=S.act;a.items.forEach(i=>i.sets=i.sets.filter(s=>s.d));a.items=a.items.filter(i=>i.sets.length);if(!a.items.length){S.act=null;save();draw();return}
-S.hist.unshift({id:a.st,t:a.t,date:new Date().toISOString(),dur:Math.round((Date.now()-a.st)/60000),items:a.items});S.act=null;rEnd=0;save();view='hist';draw()}
-function summ(h){const f=T[h.t].f;let n=0,v=0,m=0,k=0;h.items.forEach(i=>i.sets.forEach(s=>{n++;if(h.t==='weights')v+=s.a*s.b;else{m+=h.t==='cardio'||h.t==='ballet'?s.a||0:0;k+=h.t==='cardio'?s.b||0:0}}));
-return h.t==='weights'?`${h.items.length} exercises · ${n} sets · ${Math.round(v)} ${S.unit} volume`:h.t==='cardio'?`${m} min${k?' · '+k+' km':''}`:h.t==='ballet'?`${h.items.length} segments · ${m} min`:`${h.items.length} drills · ${n} sets`}
-function draw(){
-$('tabs').innerHTML=[['log','Log'],['hist','History'],['stats','Stats']].map(([k,l])=>`<button class="${view===k?'on':''}" onclick="view='${k}';draw()">${l}</button>`).join('');
-const a=$('app');
-if(view==='log')a.innerHTML=S.act?sess():home();
-else if(view==='hist')a.innerHTML=hist();else a.innerHTML=stats();
-$('modal').innerHTML=sheet==='pick'&&S.act?picker():sheet&&sheet.csv?csvSheet():'';
-const q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
-function home(){const last=S.hist[0];return `<h1>Start a session</h1><div class="grid">${Object.keys(T).map(t=>`<button class="big" style="background:${col(t)}" onclick="start('${t}')"><span>${T[t].e}</span>${T[t].l}<br><small>${T[t].sub}</small></button>`).join('')}</div>
-<h2>Last session</h2>${last?`<div class="card"><b>${T[last.t].e} ${T[last.t].l}</b> <span class="mute">${fmt(last.date)} · ${last.dur} min</span><div class="mute">${summ(last)}</div></div>`:'<div class="card mute">Nothing logged yet. Pick a session type above to begin.</div>'}`}
-function sess(){const A=S.act,t=T[A.t];return `<div class="row"><h1 class="sp">${t.e} ${t.l}</h1><span class="mute" id="el"></span></div>
-${A.items.map((it,i)=>`<div class="card"><div class="ex"><div class="th" style="background:${col(A.t)}">${GE[it.g]||'⭐'}</div><b class="sp">${it.n}</b><button class="btn" onclick="S.act.items.splice(${i},1);save();draw()">✕</button></div>
-<div class="sets"><span>Set</span><span class="prev">Last</span><span class="prev">${fl(A.t,0)}</span><span class="prev">${fl(A.t,1)}</span><span></span>
-${it.sets.map((s,j)=>{const p=prev(A.t,it.n)[j];return `<span class="prev">${j+1}</span><span class="prev">${p?p.a+'×'+p.b:'–'}</span><input type="number" inputmode="decimal" value="${s.a}" oninput="inp(${i},${j},'a',this.value)"><input type="number" inputmode="decimal" value="${s.b}" oninput="inp(${i},${j},'b',this.value)"><button class="chk ${s.d?'on':''}" onclick="chk(${i},${j})">✓</button>`}).join('')}</div>
+  <main id="app"></main>
+  <div class="timer" id="timer"><b id="tt">0:00</b><span class="sp mute"
+      style="color:inherit;opacity:.7">Rest</span><button class="btn" onclick="rt(-15)">−15</button><button class="btn"
+      onclick="rt(15)">+15</button><button class="btn" onclick="rt(0,1)">Skip</button></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="modal"></div>
+  <script>
+    const T = { weights: { l: 'Weights', e: '🏋️', col: '--w', f: ['kg', 'reps'], rest: 120, sub: 'Sets × reps' }, agility: { l: 'Agility', e: '⚡', col: '--a', f: ['sec', 'reps'], rest: 45, sub: 'Drills & rounds' }, ballet: { l: 'Ballet', e: '🩰', col: '--b', f: ['min', 'effort 1-10'], rest: 0, sub: 'Class segments' }, cardio: { l: 'Cardio', e: '🏃', col: '--c', f: ['min', 'km'], rest: 0, sub: 'Time & distance' } };
+    const GE = { Chest: '🛡️', Back: '🧗', Legs: '🦵', Shoulders: '🤷', Arms: '💪', Core: '🎯', Ladder: '🪜', Cones: '🔺', Jumps: '🦘', Barre: '🩰', Centre: '🌀', Pointe: '✨', Run: '🏃', Machine: '🚴', Other: '⭐', Custom: '⭐' };
+    const LIB = {
+      weights: { Chest: 'Bench Press,Incline Dumbbell Press,Chest Fly,Push-up,Cable Crossover', Back: 'Deadlift,Pull-up,Barbell Row,Lat Pulldown,Seated Cable Row', Legs: 'Squat,Leg Press,Romanian Deadlift,Lunge,Calf Raise,Hip Thrust', Shoulders: 'Overhead Press,Lateral Raise,Face Pull,Rear Delt Fly', Arms: 'Bicep Curl,Hammer Curl,Tricep Pushdown,Skull Crusher,Dip', Core: 'Plank,Hanging Leg Raise,Cable Crunch,Russian Twist' },
+      agility: { Ladder: 'Ladder In-In-Out,Ladder Icky Shuffle,Ladder Lateral Run', Cones: '5-10-5 Shuttle,T-Drill,Zig-Zag Cone Run,Figure 8', Jumps: 'Box Jump,Broad Jump,Lateral Bound,Skater Jump,Jump Rope' },
+      ballet: { Barre: 'Plié,Tendu,Dégagé,Rond de Jambe,Fondu,Frappé,Grand Battement', Centre: 'Adagio,Pirouettes,Petit Allegro,Grand Allegro,Port de Bras', Pointe: 'Pointe Barre,Pointe Centre,Relevés', Other: 'Warm-up,Stretching,Variation Rehearsal' },
+      cardio: { Run: 'Run,Treadmill,Trail Run,Intervals', Machine: 'Cycling,Rowing,Elliptical,Stair Climber', Other: 'Swim,Walk,Hike,HIIT' }
+    };
+    let S; try { S = JSON.parse(localStorage.getItem('sl1')) } catch (e) { }
+    S = S || { unit: 'kg', custom: [], hist: [], act: null };
+    const save = () => { try { localStorage.setItem('sl1', JSON.stringify(S)) } catch (e) { } };
+    let view = 'log', sheet = null, armed = null, rEnd = 0, rmsg = '';
+    const $ = id => document.getElementById(id);
+    const col = t => `var(${T[t].col})`;
+    const fl = (t, i) => t === 'weights' && i === 0 ? S.unit : T[t].f[i];
+    function lib(t) { const o = []; for (const g in LIB[t]) LIB[t][g].split(',').forEach(n => o.push({ n, g })); S.custom.filter(c => c.t === t).forEach(c => o.push({ n: c.n, g: 'Custom' })); return o }
+    function prev(t, n) { for (const h of S.hist) { const it = h.items.find(x => x.n === n && h.t === t); if (it) return it.sets.filter(s => s.d) } return [] }
+    const e1 = s => s.b > 0 && s.a > 0 ? s.a * (1 + s.b / 30) : 0;
+    const fmt = d => new Date(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    function start(t) { rmsg = ''; S.act = { t, st: Date.now(), items: [] }; save(); view = 'log'; sheet = 'pick'; draw() }
+    function add(n, g) { const t = S.act.t, p = prev(t, n), l = p[p.length - 1]; S.act.items.push({ n, g, sets: [{ a: l ? l.a : '', b: l ? l.b : '', d: 0 }] }); sheet = null; save(); draw() }
+    function addSet(i) { const it = S.act.items[i], l = it.sets[it.sets.length - 1]; it.sets.push({ a: l.a, b: l.b, d: 0 }); save(); draw() }
+    function inp(i, j, k, v) { S.act.items[i].sets[j][k] = v === '' ? '' : +v; save() }
+    function chk(i, j) { const s = S.act.items[i].sets[j]; s.d = s.d ? 0 : 1; const rs = rv(S.act.t); if (s.d && rs) rEnd = Date.now() + rs * 1000; save(); draw() }
+    function rt(d, x) { rEnd = x ? 0 : Math.max(Date.now(), rEnd) + d * 1000 }
+    function arm(k, fn) { if (armed === k) { armed = null; fn() } else { armed = k; draw(); setTimeout(() => { if (armed === k) { armed = null; draw() } }, 3000) } }
+    function finish() {
+      rmsg = ''; const a = S.act; a.items.forEach(i => i.sets = i.sets.filter(s => s.d)); a.items = a.items.filter(i => i.sets.length); if (!a.items.length) { S.act = null; save(); draw(); return }
+      S.hist.unshift({ id: a.st, t: a.t, date: new Date().toISOString(), dur: Math.round((Date.now() - a.st) / 60000), items: a.items }); S.act = null; rEnd = 0; save(); view = 'hist'; draw(); if (S.sync && S.sync.url && S.sync.token) push()
+    }
+    function summ(h) {
+      const f = T[h.t].f; let n = 0, v = 0, m = 0, k = 0; h.items.forEach(i => i.sets.forEach(s => { n++; if (h.t === 'weights') v += s.a * s.b; else { m += h.t === 'cardio' || h.t === 'ballet' ? s.a || 0 : 0; k += h.t === 'cardio' ? s.b || 0 : 0 } }));
+      return h.t === 'weights' ? `${h.items.length} exercises · ${n} sets · ${Math.round(v)} ${S.unit} volume` : h.t === 'cardio' ? `${m} min${k ? ' · ' + k + ' km' : ''}` : h.t === 'ballet' ? `${h.items.length} segments · ${m} min` : `${h.items.length} drills · ${n} sets`
+    }
+    function draw() {
+      $('tabs').innerHTML = [['log', 'Log'], ['hist', 'History'], ['stats', 'Stats']].map(([k, l]) => `<button class="${view === k ? 'on' : ''}" onclick="view='${k}';draw()">${l}</button>`).join('');
+      const a = $('app');
+      if (view === 'log') a.innerHTML = S.act ? sess() : home();
+      else if (view === 'hist') a.innerHTML = hist(); else a.innerHTML = stats();
+      $('modal').innerHTML = sheet === 'pick' && S.act ? picker() : sheet && sheet.csv ? csvSheet() : '';
+      const q = $('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
+    }
+    function home() {
+      const last = S.hist[0]; return `<h1>Start a session</h1><div class="grid">${Object.keys(T).map(t => `<button class="big" style="background:${col(t)}" onclick="start('${t}')"><span>${T[t].e}</span>${T[t].l}<br><small>${T[t].sub}</small></button>`).join('')}</div>
+${(S.rt || []).length ? `<h2>Routines</h2>` + S.rt.map(r => `<div class="card row"><div class="th" style="background:${col(r.t)}">${T[r.t].e}</div><div class="sp"><b>${r.name.replace(/</g, '&lt;')}</b><div class="mute">${r.items.length} items · ${r.items.reduce((x, i) => x + i.c, 0)} sets</div></div><button class="btn p" onclick="runRt(${r.id})">Start</button><button class="btn" onclick="arm('r${r.id}',()=>{S.rt=S.rt.filter(x=>x.id!==${r.id});save();draw()})">${armed === 'r' + r.id ? 'Sure?' : '🗑'}</button></div>`).join('') : ''}<h2>Last session</h2>${last ? `<div class="card"><b>${T[last.t].e} ${T[last.t].l}</b> <span class="mute">${fmt(last.date)} · ${last.dur} min</span><div class="mute">${summ(last)}</div></div>` : '<div class="card mute">Nothing logged yet. Pick a session type above to begin.</div>'}`
+    }
+    function sess() {
+      const A = S.act, t = T[A.t]; return `<div class="row"><h1 class="sp">${t.e} ${t.l}</h1><span class="mute" id="el"></span></div>
+${A.items.map((it, i) => `<div class="card"><div class="ex"><div class="th" style="background:${col(A.t)}">${GE[it.g] || '⭐'}</div><b class="sp">${it.n}</b><button class="btn" onclick="S.act.items.splice(${i},1);save();draw()">✕</button></div>${sg(A.t, it.n)}
+<div class="sets"><span>Set</span><span class="prev">Last</span><span class="prev">${fl(A.t, 0)}</span><span class="prev">${fl(A.t, 1)}</span><span></span>
+${it.sets.map((s, j) => { const p = prev(A.t, it.n)[j]; return `<span class="prev">${j + 1}</span><span class="prev">${p ? p.a + '×' + p.b : '–'}</span><input type="number" inputmode="decimal" value="${s.a}" oninput="inp(${i},${j},'a',this.value)"><input type="number" inputmode="decimal" value="${s.b}" oninput="inp(${i},${j},'b',this.value)"><button class="chk ${s.d ? 'on' : ''}" onclick="chk(${i},${j})">✓</button>` }).join('')}</div>
 <button class="btn full" onclick="addSet(${i})">+ Add set</button></div>`).join('')}
-<button class="btn p full" onclick="sheet='pick';draw()">+ Add ${A.t==='ballet'?'segment':A.t==='weights'?'exercise':A.t==='agility'?'drill':'activity'}</button>
-<button class="btn p full" style="background:var(--c);border-color:var(--c);color:#fff" onclick="finish()">Finish session</button>
-<button class="btn full" onclick="arm('x',()=>{S.act=null;rEnd=0;save();draw()})">${armed==='x'?'Tap again to discard':'Discard session'}</button>`}
-function picker(){const t=S.act.t,qv=($('q')||{}).value||'',ql=qv.trim().toLowerCase();const L=lib(t).filter(x=>x.n.toLowerCase().includes(ql));
-const ex=lib(t).some(x=>x.n.toLowerCase()===ql);
-return `<div class="sheet" onclick="if(event.target===this){sheet=null;draw()}"><div><div class="row"><b class="sp">${T[t].l} library</b><button class="btn" onclick="sheet=null;draw()">Close</button></div><br>
-<input class="q" id="q" placeholder="Search or type a new name" value="${qv.replace(/"/g,'&quot;')}" oninput="draw()">
-${ql&&!ex?`<button class="item" onclick="newEx(this.dataset.n)" data-n="${qv.trim().replace(/"/g,'&quot;')}"><div class="th" style="background:${col(t)}">＋</div>Add “${qv.trim().replace(/</g,'&lt;')}” as custom</button>`:''}
-${L.map(x=>`<button class="item" onclick="add(this.dataset.n,this.dataset.g)" data-n="${x.n}" data-g="${x.g}"><div class="th" style="background:${col(t)}">${GE[x.g]||'⭐'}</div><span class="sp">${x.n}</span><span class="mute">${x.g}</span></button>`).join('')}</div></div>`}
-function newEx(n){if(!n)return;S.custom.push({t:S.act.t,n});add(n,'Custom')}
-function hist(){return `<h1>History</h1>${S.hist.length?S.hist.map((h,i)=>`<div class="card"><div class="row"><div class="th" style="background:${col(h.t)}">${T[h.t].e}</div><div class="sp"><b>${T[h.t].l}</b> <span class="mute">${h.dur} min</span><div class="mute">${fmt(h.date)}</div></div><button class="btn" onclick="arm('h${i}',()=>{S.hist.splice(${i},1);save();draw()})">${armed==='h'+i?'Sure?':'🗑'}</button></div>
-<div class="mute" style="margin:6px 0">${summ(h)}</div>${h.items.map(it=>`<div style="font-size:14px"><b>${it.n}</b> <span class="mute">${it.sets.map(s=>s.a+'×'+s.b).join('  ')}</span></div>`).join('')}</div>`).join(''):'<div class="card mute">Finished sessions show up here.</div>'}`}
-function stats(){const now=new Date(),mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
-const wk=[];for(let i=7;i>=0;i--){const s=new Date(mon);s.setDate(s.getDate()-7*i);const e=new Date(s);e.setDate(e.getDate()+7);wk.push({s,n:S.hist.filter(h=>{const d=new Date(h.date);return d>=s&&d<e}).length})}
-const mx=Math.max(1,...wk.map(w=>w.n));const cnt={};Object.keys(T).forEach(t=>cnt[t]=S.hist.filter(h=>h.t===t).length);
-const pr={};S.hist.filter(h=>h.t==='weights').forEach(h=>h.items.forEach(i=>i.sets.forEach(s=>{const v=e1(s);if(v&&(!pr[i.n]||v>pr[i.n].v))pr[i.n]={v,a:s.a,b:s.b}})));
-const prs=Object.entries(pr).sort((x,y)=>y[1].v-x[1].v).slice(0,8);
-return `<h1>Stats</h1><div class="card"><b>Sessions per week</b><div class="bars" style="margin-top:10px">${wk.map(w=>`<div style="height:${w.n/mx*100}%" title="${w.n}"></div>`).join('')}</div><div class="bl">${wk.map(w=>`<span>${w.n}</span>`).join('')}</div><div class="mute" style="margin-top:6px">Last 8 weeks, ending this week</div></div>
-<div class="card"><b>All time</b><div class="grid" style="margin-top:8px">${Object.keys(T).map(t=>`<div><span class="th" style="background:${col(t)};display:inline-grid;width:28px;height:28px;font-size:15px">${T[t].e}</span> ${T[t].l}: <b>${cnt[t]}</b></div>`).join('')}</div></div>
-<div class="card"><b>Weights personal bests</b><div class="mute">Ranked by estimated 1-rep max</div>${prs.length?prs.map(([n,p])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sp">${n}</span><span class="mute">${p.a}${S.unit} × ${p.b}</span><b>${Math.round(p.v)}</b></div>`).join(''):'<div class="mute" style="margin-top:6px">Log a weights session to see records.</div>'}</div>
-<div class="card"><div class="row"><b class="sp">Weight unit</b><button class="btn ${S.unit==='kg'?'p':''}" onclick="S.unit='kg';save();draw()">kg</button><button class="btn ${S.unit==='lb'?'p':''}" onclick="S.unit='lb';save();draw()">lb</button></div><div class="mute">Changes the label only; saved numbers aren't converted.</div>
+<button class="btn p full" onclick="sheet='pick';draw()">+ Add ${A.t === 'ballet' ? 'segment' : A.t === 'weights' ? 'exercise' : A.t === 'agility' ? 'drill' : 'activity'}</button>
+${A.items.length ? `<div class="card" style="margin-top:10px"><div class="row"><input class="q" id="rn" placeholder="Name this routine, e.g. Push Day" style="margin:0"><button class="btn" onclick="saveRt()">Save</button></div>${rmsg ? `<div class="mute" style="margin-top:6px">${rmsg}</div>` : ''}</div>` : ''}<button class="btn p full" style="background:var(--c);border-color:var(--c);color:#fff" onclick="finish()">Finish session</button>
+<button class="btn full" onclick="arm('x',()=>{S.act=null;rEnd=0;save();draw()})">${armed === 'x' ? 'Tap again to discard' : 'Discard session'}</button>`
+    }
+    function sg(t, n) { if (t !== 'weights') return ''; const p = prev(t, n); if (!p.length) return ''; const w = Math.max(...p.map(s => +s.a || 0)), mr = Math.min(...p.filter(s => s.a === w).map(s => +s.b || 0)), inc = S.unit === 'kg' ? 2.5 : 5; return `<div class="mute" style="margin:-2px 0 8px 48px">💡 ${mr >= 10 ? `Try ${w + inc} ${S.unit} × 8` : `Aim for ${w} ${S.unit} × ${mr + 1}`}</div>` }
+    function prog() {
+      const m = {}; S.hist.slice().reverse().forEach(h => h.items.forEach(i => { const k = h.t + '|' + i.n; (m[k] = m[k] || []).push(h.t === 'weights' ? Math.max(...i.sets.map(e1)) : i.sets.reduce((x, s) => x + (+s.a || 0), 0)) }));
+      const ks = Object.keys(m).sort(); if (!ks.length) return ''; if (!m[S.pe]) S.pe = ks[0];
+      const v = m[S.pe], t = S.pe.split('|')[0], lb = t === 'weights' ? 'Estimated 1-rep max (' + S.unit + ')' : 'Total ' + fl(t, 0) + ' per session';
+      const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1, X = i => v.length > 1 ? 20 + i * 260 / (v.length - 1) : 150, Y = x => 100 - (x - lo) / r * 80;
+      const pts = v.map((x, i) => X(i) + ',' + Y(x)).join(' ');
+      return `<div class="card"><b>Progress by exercise</b><select class="q" style="margin-top:8px" onchange="S.pe=this.value;save();draw()">${ks.map(k => `<option value="${k.replace(/"/g, '&quot;')}"${k === S.pe ? ' selected' : ''}>${T[k.split('|')[0]].e} ${k.split('|').slice(1).join('|').replace(/</g, '&lt;')}</option>`).join('')}</select>
+<svg viewBox="0 0 300 120" style="width:100%"><polyline points="${pts}" fill="none" style="stroke:${col(t)};stroke-width:3"/>${v.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x)}" r="4" style="fill:${col(t)}"/>`).join('')}</svg>
+<div class="mute">${lb}: ${Math.round(v[0])} → <b style="color:var(--ink)">${Math.round(v[v.length - 1])}</b> over ${v.length} session${v.length > 1 ? 's' : ''}</div></div>`
+    }
+    function saveRt() { const nm = (($('rn') || {}).value || '').trim(); if (!nm) { rmsg = 'Type a name first'; draw(); return } S.rt = S.rt || []; S.rt.push({ id: Date.now(), t: S.act.t, name: nm, items: S.act.items.map(i => ({ n: i.n, g: i.g, c: i.sets.length })) }); rmsg = 'Saved ✓ It will appear on the Log screen'; save(); draw() }
+    function runRt(id) { const r = (S.rt || []).find(x => x.id === id); if (!r) return; rmsg = ''; S.act = { t: r.t, st: Date.now(), items: r.items.map(i => { const p = prev(r.t, i.n); return { n: i.n, g: i.g, sets: Array.from({ length: i.c }, (_, j) => { const q = p[j] || p[p.length - 1]; return { a: q ? q.a : '', b: q ? q.b : '', d: 0 } }) } }) }; save(); view = 'log'; draw() }
+    const rv = t => (S.rest && S.rest[t] != null) ? S.rest[t] : T[t].rest;
+    let smsg = '';
+    const pay = () => ({ hist: S.hist, custom: S.custom, rt: S.rt || [], unit: S.unit, rest: S.rest || {} });
+    function setSync(k, v) { S.sync = S.sync || {}; S.sync[k] = v.trim(); save() }
+    async function push() {
+      const c = S.sync || {}; if (!c.url || !c.token) { smsg = 'Enter the web app URL and token first'; draw(); return } smsg = 'Backing up…'; draw();
+      try { const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ token: c.token, data: pay() }) }); const j = await r.json(); smsg = j.ok ? 'Backed up ' + j.sessions + ' sessions ✓ ' + new Date().toLocaleTimeString() : 'Failed: ' + String(j.error || 'unknown').replace(/</g, '&lt;') } catch (e) { smsg = 'Could not reach Google. Check the URL. This only works on the GitHub copy of the app, not the Claude page.' } draw()
+    }
+    async function pull() {
+      const c = S.sync || {}; if (!c.url || !c.token) { smsg = 'Enter the web app URL and token first'; draw(); return } smsg = 'Restoring…'; draw();
+      try { const r = await fetch(c.url + '?token=' + encodeURIComponent(c.token)); const j = await r.json(); if (!j.ok) { smsg = 'Failed: ' + String(j.error || 'unknown').replace(/</g, '&lt;') } else { const d = j.data; S.hist = d.hist || []; S.custom = d.custom || []; S.rt = d.rt || []; S.unit = d.unit || S.unit; S.rest = d.rest || {}; save(); smsg = 'Restored ' + S.hist.length + ' sessions ✓' } } catch (e) { smsg = 'Could not reach Google. Check the URL.' } draw()
+    }
+    function picker() {
+      const t = S.act.t, qv = ($('q') || {}).value || '', ql = qv.trim().toLowerCase(); const L = lib(t).filter(x => x.n.toLowerCase().includes(ql));
+      const ex = lib(t).some(x => x.n.toLowerCase() === ql);
+      return `<div class="sheet" onclick="if(event.target===this){sheet=null;draw()}"><div><div class="row"><b class="sp">${T[t].l} library</b><button class="btn" onclick="sheet=null;draw()">Close</button></div><br>
+<input class="q" id="q" placeholder="Search or type a new name" value="${qv.replace(/"/g, '&quot;')}" oninput="draw()">
+${ql && !ex ? `<button class="item" onclick="newEx(this.dataset.n)" data-n="${qv.trim().replace(/"/g, '&quot;')}"><div class="th" style="background:${col(t)}">＋</div>Add “${qv.trim().replace(/</g, '&lt;')}” as custom</button>` : ''}
+${L.map(x => `<button class="item" onclick="add(this.dataset.n,this.dataset.g)" data-n="${x.n}" data-g="${x.g}"><div class="th" style="background:${col(t)}">${GE[x.g] || '⭐'}</div><span class="sp">${x.n}</span><span class="mute">${x.g}</span></button>`).join('')}</div></div>`
+    }
+    function newEx(n) { if (!n) return; S.custom.push({ t: S.act.t, n }); add(n, 'Custom') }
+    function hist() {
+      return `<h1>History</h1>${S.hist.length ? S.hist.map((h, i) => `<div class="card"><div class="row"><div class="th" style="background:${col(h.t)}">${T[h.t].e}</div><div class="sp"><b>${T[h.t].l}</b> <span class="mute">${h.dur} min</span><div class="mute">${fmt(h.date)}</div></div><button class="btn" onclick="arm('h${i}',()=>{S.hist.splice(${i},1);save();draw()})">${armed === 'h' + i ? 'Sure?' : '🗑'}</button></div>
+<div class="mute" style="margin:6px 0">${summ(h)}</div>${h.items.map(it => `<div style="font-size:14px"><b>${it.n}</b> <span class="mute">${it.sets.map(s => s.a + '×' + s.b).join('  ')}</span></div>`).join('')}</div>`).join('') : '<div class="card mute">Finished sessions show up here.</div>'}`
+    }
+    function stats() {
+      const now = new Date(), mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+      const wk = []; for (let i = 7; i >= 0; i--) { const s = new Date(mon); s.setDate(s.getDate() - 7 * i); const e = new Date(s); e.setDate(e.getDate() + 7); wk.push({ s, n: S.hist.filter(h => { const d = new Date(h.date); return d >= s && d < e }).length }) }
+      const mx = Math.max(1, ...wk.map(w => w.n)); const cnt = {}; Object.keys(T).forEach(t => cnt[t] = S.hist.filter(h => h.t === t).length);
+      const pr = {}; S.hist.filter(h => h.t === 'weights').forEach(h => h.items.forEach(i => i.sets.forEach(s => { const v = e1(s); if (v && (!pr[i.n] || v > pr[i.n].v)) pr[i.n] = { v, a: s.a, b: s.b } })));
+      const prs = Object.entries(pr).sort((x, y) => y[1].v - x[1].v).slice(0, 8);
+      return `<h1>Stats</h1><div class="card"><b>Sessions per week</b><div class="bars" style="margin-top:10px">${wk.map(w => `<div style="height:${w.n / mx * 100}%" title="${w.n}"></div>`).join('')}</div><div class="bl">${wk.map(w => `<span>${w.n}</span>`).join('')}</div><div class="mute" style="margin-top:6px">Last 8 weeks, ending this week</div></div>
+${prog()}<div class="card"><b>All time</b><div class="grid" style="margin-top:8px">${Object.keys(T).map(t => `<div><span class="th" style="background:${col(t)};display:inline-grid;width:28px;height:28px;font-size:15px">${T[t].e}</span> ${T[t].l}: <b>${cnt[t]}</b></div>`).join('')}</div></div>
+<div class="card"><b>Weights personal bests</b><div class="mute">Ranked by estimated 1-rep max</div>${prs.length ? prs.map(([n, p]) => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sp">${n}</span><span class="mute">${p.a}${S.unit} × ${p.b}</span><b>${Math.round(p.v)}</b></div>`).join('') : '<div class="mute" style="margin-top:6px">Log a weights session to see records.</div>'}</div>
+<div class="card"><b>Google Sheet backup</b><div class="mute">Works on the GitHub copy of the app, not the Claude page. Backs up automatically after each finished session.</div>
+<input class="q" style="margin-top:8px" placeholder="Web app URL (ends in /exec)" value="${((S.sync && S.sync.url) || '').replace(/"/g, '&quot;')}" oninput="setSync('url',this.value)">
+<input class="q" type="password" placeholder="Secret token" value="${((S.sync && S.sync.token) || '').replace(/"/g, '&quot;')}" oninput="setSync('token',this.value)">
+<div class="row"><button class="btn p sp" onclick="push()">Back up now</button><button class="btn sp" onclick="arm('rs',pull)">${armed === 'rs' ? 'Tap again to replace' : 'Restore'}</button></div>${smsg ? `<div class="mute" style="margin-top:6px">${smsg}</div>` : ''}</div>
+<div class="card"><b>Rest timer</b>${['weights', 'agility'].map(t => `<div class="row" style="margin-top:8px"><span class="sp">${T[t].e} ${T[t].l}</span>${(t === 'weights' ? [60, 90, 120, 180] : [30, 45, 60, 90]).map(v => `<button class="btn ${rv(t) === v ? 'p' : ''}" style="padding:8px 10px" onclick="S.rest=S.rest||{};S.rest['${t}']=${v};save();draw()">${v % 60 === 0 ? v / 60 + 'm' : v + 's'}</button>`).join('')}</div>`).join('')}</div>
+<div class="card"><div class="row"><b class="sp">Weight unit</b><button class="btn ${S.unit === 'kg' ? 'p' : ''}" onclick="S.unit='kg';save();draw()">kg</button><button class="btn ${S.unit === 'lb' ? 'p' : ''}" onclick="S.unit='lb';save();draw()">lb</button></div><div class="mute">Changes the label only; saved numbers aren't converted.</div>
 <button class="btn full" onclick="sheet={csv:1};draw()">Export CSV</button></div>`}
-function csv(){const r=['date,type,minutes,exercise,set,a,b'];S.hist.forEach(h=>h.items.forEach(i=>i.sets.forEach((s,j)=>r.push([h.date.slice(0,10),h.t,h.dur,'"'+i.n.replace(/"/g,'""')+'"',j+1,s.a,s.b].join(',')))));return r.join('\n')}
-function csvSheet(){return `<div class="sheet" onclick="if(event.target===this){sheet=null;draw()}"><div><div class="row"><b class="sp">Export CSV</b><button class="btn" onclick="sheet=null;draw()">Close</button></div><p class="mute">Copy this and paste it into Google Sheets, Numbers or Notes as a backup.</p><textarea id="ct" readonly>${csv().replace(/</g,'&lt;')}</textarea><button class="btn p full" onclick="cp()" id="cb">Copy all</button></div></div>`}
-function cp(){const t=$('ct');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('cb').textContent=ok?'Copied':'Select the text and copy it manually'}
-setInterval(()=>{const l=rEnd-Date.now(),tm=$('timer');if(l>0){tm.style.display='flex';$('tt').textContent=Math.floor(l/60000)+':'+String(Math.ceil(l/1000)%60).padStart(2,'0')}else{tm.style.display='none';rEnd=0}
-const el=$('el');if(el&&S.act)el.textContent=Math.floor((Date.now()-S.act.st)/60000)+' min'},500);
-draw();
-</script>
+    function csv() { const r = ['date,type,minutes,exercise,set,a,b']; S.hist.forEach(h => h.items.forEach(i => i.sets.forEach((s, j) => r.push([h.date.slice(0, 10), h.t, h.dur, '"' + i.n.replace(/"/g, '""') + '"', j + 1, s.a, s.b].join(','))))); return r.join('\n') }
+    function csvSheet() { return `<div class="sheet" onclick="if(event.target===this){sheet=null;draw()}"><div><div class="row"><b class="sp">Export CSV</b><button class="btn" onclick="sheet=null;draw()">Close</button></div><p class="mute">Copy this and paste it into Google Sheets, Numbers or Notes as a backup.</p><textarea id="ct" readonly>${csv().replace(/</g, '&lt;')}</textarea><button class="btn p full" onclick="cp()" id="cb">Copy all</button></div></div>` }
+    function cp() { const t = $('ct'); t.select(); let ok = false; try { ok = document.execCommand('copy') } catch (e) { } $('cb').textContent = ok ? 'Copied' : 'Select the text and copy it manually' }
+    setInterval(() => {
+      const l = rEnd - Date.now(), tm = $('timer'); if (l > 0) { tm.style.display = 'flex'; $('tt').textContent = Math.floor(l / 60000) + ':' + String(Math.ceil(l / 1000) % 60).padStart(2, '0') } else { tm.style.display = 'none'; rEnd = 0 }
+      const el = $('el'); if (el && S.act) el.textContent = Math.floor((Date.now() - S.act.st) / 60000) + ' min'
+    }, 500);
+    draw();
+  </script>
 </body>
+
 </html>
