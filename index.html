@@ -363,7 +363,8 @@
       cardio: { Run: 'Run,Treadmill,Trail Run,Intervals', Machine: 'Cycling,Rowing,Elliptical,Stair Climber', Other: 'Swim,Walk,Hike,HIIT' }
     };
     let S; try { S = JSON.parse(localStorage.getItem('sl1')) } catch (e) { }
-    S = S || { unit: 'kg', custom: [], hist: [], act: null };
+    S = S || { unit: 'lb', custom: [], hist: [], act: null };
+    if (!S.unit) S.unit = 'lb';
     const save = () => { try { localStorage.setItem('sl1', JSON.stringify(S)) } catch (e) { } };
     let view = 'log', sheet = null, armed = null, rEnd = 0, rmsg = '';
     const $ = id => document.getElementById(id);
