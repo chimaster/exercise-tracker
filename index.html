@@ -391,13 +391,14 @@
       const f = T[h.t].f; let n = 0, v = 0, m = 0, k = 0; h.items.forEach(i => i.sets.forEach(s => { n++; if (h.t === 'weights') v += s.a * s.b; else { m += h.t === 'cardio' || h.t === 'ballet' ? s.a || 0 : 0; k += h.t === 'cardio' ? s.b || 0 : 0 } }));
       return h.t === 'weights' ? `${h.items.length} exercises · ${n} sets · ${Math.round(v)} ${S.unit} volume` : h.t === 'cardio' ? `${m} min${k ? ' · ' + k + ' km' : ''}` : h.t === 'ballet' ? `${h.items.length} segments · ${m} min` : `${h.items.length} drills · ${n} sets`
     }
-    function draw(){const q0=$('q'),p0=q0?q0.selectionStart:null;
+    function draw() {
+      const q0 = $('q'), p0 = q0 ? q0.selectionStart : null;
       $('tabs').innerHTML = [['log', 'Log'], ['rt', 'Routines'], ['hist', 'History'], ['stats', 'Stats']].map(([k, l]) => `<button class="${view === k || (k === 'rt' && view === 'edit') ? 'on' : ''}" onclick="view='${k}';draw()">${l}</button>`).join('');
       const a = $('app');
       if (view === 'log') a.innerHTML = S.act ? sess() : home();
       else if (view === 'rt') a.innerHTML = rtv(); else if (view === 'edit') a.innerHTML = edv(); else if (view === 'hist') a.innerHTML = hist(); else a.innerHTML = stats();
       $('modal').innerHTML = cf ? cfm() : sheet === 'pick' && (view === 'edit' && ed || S.act) ? picker() : sheet && sheet.csv ? csvSheet() : '';
-      const q=$('q');if(q){q.focus();const p=p0===null?q.value.length:p0;q.setSelectionRange(p,p)}}
+      const q = $('q'); if (q) { q.focus(); const p = p0 === null ? q.value.length : p0; q.setSelectionRange(p, p) }
     }
     function home() {
       const last = S.hist[0]; return `<h1>Start a session</h1><div class="grid">${Object.keys(T).map(t => `<button class="big" style="background:${col(t)}" onclick="start('${t}')"><span>${T[t].e}</span>${T[t].l}<br><small>${T[t].sub}</small></button>`).join('')}</div>
