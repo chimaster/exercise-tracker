@@ -397,7 +397,7 @@
       if (view === 'log') a.innerHTML = S.act ? sess() : home();
       else if (view === 'rt') a.innerHTML = rtv(); else if (view === 'edit') a.innerHTML = edv(); else if (view === 'hist') a.innerHTML = hist(); else a.innerHTML = stats();
       $('modal').innerHTML = cf ? cfm() : sheet === 'pick' && (view === 'edit' && ed || S.act) ? picker() : sheet && sheet.csv ? csvSheet() : '';
-      const q = $('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
+      const q=$('q');if(q){q.focus();const p=p0===null?q.value.length:p0;q.setSelectionRange(p,p)}}
     }
     function home() {
       const last = S.hist[0]; return `<h1>Start a session</h1><div class="grid">${Object.keys(T).map(t => `<button class="big" style="background:${col(t)}" onclick="start('${t}')"><span>${T[t].e}</span>${T[t].l}<br><small>${T[t].sub}</small></button>`).join('')}</div>
