@@ -374,7 +374,7 @@
     const e1 = s => s.b > 0 && s.a > 0 ? s.a * (1 + s.b / 30) : 0;
     const fmt = d => new Date(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     function start(t) { rmsg = ''; S.act = { t, st: Date.now(), items: [] }; save(); view = 'log'; sheet = 'pick'; draw() }
-    function add(n, g) { if (view === 'edit') { ed.items.push({ n, g, c: 3, r: '' }); sheet = null; draw(); return } S.act.items.push({ n, g, sets: [{ a: '', b: '', d: 0 }] }); sheet = null; save(); draw() }
+    function add(n, g) { if (view === 'edit') { if (rep !== null) { Object.assign(ed.items[rep], { n, g }); rep = null } else ed.items.push({ n, g, c: 3, r: '' }); sheet = null; draw(); return } S.act.items.push({ n, g, sets: [{ a: '', b: '', d: 0 }] }); sheet = null; save(); draw() }
     function addSet(i) { const it = S.act.items[i], l = it.sets[it.sets.length - 1]; it.sets.push({ a: l.a, b: l.b, d: 0 }); save(); draw() }
     function inp(i, j, k, v) { S.act.items[i].sets[j][k] = v === '' ? '' : +v; save() }
     function chk(i, j) { const s = S.act.items[i].sets[j]; if (!s.d) { const pp = prev(S.act.t, S.act.items[i].n), q = pp[j] || pp[pp.length - 1]; if (q) { if (s.a === '') s.a = q.a; if (s.b === '') s.b = q.b } } s.d = s.d ? 0 : 1; const it = S.act.items[i], nx = S.act.items[i + 1], mid = it.ss && nx && nx.ss === it.ss, rs = rv(S.act.t); if (s.d && rs && !mid) rEnd = Date.now() + rs * 1000; save(); draw() }
@@ -449,7 +449,7 @@ ${A.items.length ? `<div class="card" style="margin-top:10px"><div class="row"><
       const c = S.sync || {}; if (!c.url || !c.token) { smsg = 'Enter the web app URL and token first'; draw(); return } smsg = 'Restoring…'; draw();
       try { const r = await fetch(c.url + '?token=' + encodeURIComponent(c.token)); const j = await r.json(); if (!j.ok) { smsg = 'Failed: ' + String(j.error || 'unknown').replace(/</g, '&lt;') } else { const d = j.data; S.hist = d.hist || []; S.custom = d.custom || []; S.rt = d.rt || []; S.unit = d.unit || S.unit; S.rest = d.rest || {}; save(); smsg = 'Restored ' + S.hist.length + ' sessions ✓' } } catch (e) { smsg = 'Could not reach Google. Check the URL.' } draw()
     }
-    let ed = null, emsg = '';
+    let ed = null, emsg = '', rep = null;
     const esc = s => String(s).replace(/</g, '&lt;').replace(/"/g, '&quot;');
     function newRt() { ed = { id: null, t: 'weights', name: '', items: [] }; emsg = ''; view = 'edit'; draw() }
     function editRt(id) { ed = JSON.parse(JSON.stringify(S.rt.find(x => x.id === id))); ed.items.forEach(i => { if (i.r === undefined) i.r = '' }); emsg = ''; view = 'edit'; draw() }
@@ -461,8 +461,8 @@ ${A.items.length ? `<div class="card" style="margin-top:10px"><div class="row"><
 <input class="q" placeholder="Routine name, e.g. Push Day" value="${esc(ed.name)}" oninput="ed.name=this.value">
 <div class="row">${Object.keys(T).map(k => `<button class="btn ${k === t ? 'p' : ''}" style="flex:1;padding:8px 4px" onclick="setT('${k}')">${T[k].e} ${T[k].l}</button>`).join('')}</div>
 <div class="mute" style="margin:6px 0 10px">${ed.items.length ? 'Remove all exercises to change the session type' : 'Choose the session type first'}</div>
-${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'border-left:5px solid ' + col(t) : ''}"><div class="ex"><div class="th" style="background:${col(t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${esc(it.n)}</b>${ssLab(ed.items, i) ? `<div class="mute">Superset ${ssLab(ed.items, i)}</div>` : ''}</div>${t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(ed.items,${i});draw()">${it.ss && it.ss === ed.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="ed.items.splice(${i},1);draw()">✕</button></div><div class="row"><span class="mute">Sets</span><button class="btn" onclick="ed.items[${i}].c=Math.max(1,ed.items[${i}].c-1);draw()">−</button><b>${it.c}</b><button class="btn" onclick="ed.items[${i}].c++;draw()">+</button><span class="sp"></span><span class="mute">Target ${fl(t, 1)}</span><input class="q" style="width:76px;margin:0;text-align:center" type="number" inputmode="decimal" value="${it.r}" oninput="ed.items[${i}].r=this.value===''?'':+this.value"></div></div>`).join('')}
-<button class="btn full" onclick="sheet='pick';draw()">+ Add exercise</button><button class="btn p full" onclick="saveEd()">Save routine</button><button class="btn full" onclick="ed=null;view='rt';draw()">Cancel</button>`}
+${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'border-left:5px solid ' + col(t) : ''}"><div class="ex"><div class="th" style="background:${col(t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${esc(it.n)}</b>${ssLab(ed.items, i) ? `<div class="mute">Superset ${ssLab(ed.items, i)}</div>` : ''}</div>${t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(ed.items,${i});draw()">${it.ss && it.ss === ed.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="rep=${i};sheet='pick';draw()">🔄</button><button class="btn" onclick="ed.items.splice(${i},1);draw()">✕</button></div><div class="row"><span class="mute">Sets</span><button class="btn" onclick="ed.items[${i}].c=Math.max(1,ed.items[${i}].c-1);draw()">−</button><b>${it.c}</b><button class="btn" onclick="ed.items[${i}].c++;draw()">+</button><span class="sp"></span><span class="mute">Target ${fl(t, 1)}</span><input class="q" style="width:76px;margin:0;text-align:center" type="number" inputmode="decimal" value="${it.r}" oninput="ed.items[${i}].r=this.value===''?'':+this.value"></div></div>`).join('')}
+<button class="btn full" onclick="rep=null;sheet='pick';draw()">+ Add exercise</button><button class="btn p full" onclick="saveEd()">Save routine</button><button class="btn full" onclick="ed=null;view='rt';draw()">Cancel</button>`}
     const fmtS = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
     const ssEnd = (L, i) => !!ssLab(L, i) && !(L[i + 1] && L[i + 1].ss === L[i].ss);
     const ssMid = (L, i) => !!(L[i + 1] && L[i + 1].ss && L[i + 1].ss === L[i].ss);
@@ -474,7 +474,7 @@ ${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'bord
     function picker() {
       const t = view === 'edit' ? ed.t : S.act.t, qv = ($('q') || {}).value || '', ql = qv.trim().toLowerCase(); const L = lib(t).filter(x => x.n.toLowerCase().includes(ql));
       const ex = lib(t).some(x => x.n.toLowerCase() === ql);
-      return `<div class="sheet" onclick="if(event.target===this){sheet=null;draw()}"><div><div class="row"><b class="sp">${T[t].l} library</b><button class="btn" onclick="sheet=null;draw()">Close</button></div><br>
+      return `<div class="sheet" onclick="if(event.target===this){sheet=null;draw()}"><div><div class="row"><b class="sp">${rep !== null && view === 'edit' ? 'Replace with' : T[t].l + ' library'}</b><button class="btn" onclick="sheet=null;draw()">Close</button></div><br>
 <input class="q" id="q" placeholder="Search or type a new name" value="${qv.replace(/"/g, '&quot;')}" oninput="draw()">
 ${ql && !ex ? `<button class="item" onclick="newEx(this.dataset.n)" data-n="${qv.trim().replace(/"/g, '&quot;')}"><div class="th" style="background:${col(t)}">＋</div>Add “${qv.trim().replace(/</g, '&lt;')}” as custom</button>` : ''}
 ${L.map(x => `<button class="item" onclick="add(this.dataset.n,this.dataset.g)" data-n="${x.n}" data-g="${x.g}"><div class="th" style="background:${col(t)}">${GE[x.g] || '⭐'}</div><span class="sp">${x.n}</span><span class="mute">${x.g}</span></button>`).join('')}</div></div>`
