@@ -167,6 +167,15 @@
       margin-bottom: 6px
     }
 
+    .ex .btn {
+      padding: 8px 9px;
+      white-space: nowrap
+    }
+
+    .ex .sp {
+      min-width: 0
+    }
+
     .th {
       width: 38px;
       height: 38px;
@@ -416,7 +425,7 @@ ${(S.rt || []).length ? `<h2>Routines</h2>` + S.rt.map(r => `<div class="card ro
     }
     function sess() {
       const A = S.act, t = T[A.t]; return `<div class="row"><h1 class="sp">${t.e} ${t.l}</h1><span class="mute" id="el"></span></div>
-${A.items.map((it, i) => `<div class="card" style="${ssLab(A.items, i) ? 'border-left:5px solid ' + col(A.t) : ''}"><div class="ex"><div class="th" style="background:${col(A.t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${it.n}</b>${ssLab(A.items, i) ? `<div class="mute">Superset ${ssLab(A.items, i)}</div>` : ''}</div>${A.t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(S.act.items,${i});save();draw()">${it.ss && it.ss === A.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="S.act.items.splice(${i},1);save();draw()">✕</button></div>${sg(A.t, it.n)}
+${A.items.map((it, i) => `<div class="card" style="${ssLab(A.items, i) ? 'border-left:6px solid ' + ssCol(A.items, i) + (ssMid(A.items, i) ? ';margin-bottom:3px' : '') : ''}"><div class="ex"><div class="th" style="background:${col(A.t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${it.n}</b>${ssLab(A.items, i) ? `<div class="mute" style="color:${ssCol(A.items, i)};font-weight:700">Superset ${ssLab(A.items, i)}</div>` : ''}</div>${A.t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(S.act.items,${i});save();draw()">${it.ss && it.ss === A.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="S.act.items.splice(${i},1);save();draw()">✕</button></div>${sg(A.t, it.n)}
 <div class="sets"><span>Set</span><span class="prev">Last</span><span class="prev">${fl(A.t, 0)}</span><span class="prev">${fl(A.t, 1)}</span><span></span>
 ${it.sets.map((s, j) => { const p = prev(A.t, it.n)[j]; return `<span class="prev">${j + 1}</span><span class="prev">${p ? p.a + '×' + p.b : '–'}</span><input type="number" inputmode="decimal" placeholder="${p ? p.a : ''}" value="${s.a}" oninput="inp(${i},${j},'a',this.value)"><input type="number" inputmode="decimal" placeholder="${p ? p.b : ''}" value="${s.b}" oninput="inp(${i},${j},'b',this.value)"><button class="chk ${s.d ? 'on' : ''}" onclick="chk(${i},${j})">✓</button>` }).join('')}</div>
 <button class="btn full" onclick="addSet(${i})">+ Add set</button></div>`).join('')}
@@ -461,7 +470,7 @@ ${A.items.length ? `<div class="card" style="margin-top:10px"><div class="row"><
 <input class="q" placeholder="Routine name, e.g. Push Day" value="${esc(ed.name)}" oninput="ed.name=this.value">
 <div class="row">${Object.keys(T).map(k => `<button class="btn ${k === t ? 'p' : ''}" style="flex:1;padding:8px 4px" onclick="setT('${k}')">${T[k].e} ${T[k].l}</button>`).join('')}</div>
 <div class="mute" style="margin:6px 0 10px">${ed.items.length ? 'Remove all exercises to change the session type' : 'Choose the session type first'}</div>
-${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'border-left:5px solid ' + col(t) : ''}"><div class="ex"><div class="th" style="background:${col(t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${esc(it.n)}</b>${ssLab(ed.items, i) ? `<div class="mute">Superset ${ssLab(ed.items, i)}</div>` : ''}</div>${t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(ed.items,${i});draw()">${it.ss && it.ss === ed.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="rep=${i};sheet='pick';draw()">🔄</button><button class="btn" onclick="ed.items.splice(${i},1);draw()">✕</button></div><div class="row"><span class="mute">Sets</span><button class="btn" onclick="ed.items[${i}].c=Math.max(1,ed.items[${i}].c-1);draw()">−</button><b>${it.c}</b><button class="btn" onclick="ed.items[${i}].c++;draw()">+</button><span class="sp"></span><span class="mute">Target ${fl(t, 1)}</span><input class="q" style="width:76px;margin:0;text-align:center" type="number" inputmode="decimal" value="${it.r}" oninput="ed.items[${i}].r=this.value===''?'':+this.value"></div></div>`).join('')}
+${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'border-left:6px solid ' + ssCol(ed.items, i) + (ssMid(ed.items, i) ? ';margin-bottom:3px' : '') : ''}"><div class="ex"><div class="th" style="background:${col(t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${esc(it.n)}</b>${ssLab(ed.items, i) ? `<div class="mute" style="color:${ssCol(ed.items, i)};font-weight:700">Superset ${ssLab(ed.items, i)}</div>` : ''}</div>${t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(ed.items,${i});draw()">${it.ss && it.ss === ed.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="rep=${i};sheet='pick';draw()">🔄</button><button class="btn" onclick="ed.items.splice(${i},1);draw()">✕</button></div><div class="row"><span class="mute">Sets</span><button class="btn" onclick="ed.items[${i}].c=Math.max(1,ed.items[${i}].c-1);draw()">−</button><b>${it.c}</b><button class="btn" onclick="ed.items[${i}].c++;draw()">+</button><span class="sp"></span><span class="mute">Target ${fl(t, 1)}</span><input class="q" style="width:76px;margin:0;text-align:center" type="number" inputmode="decimal" value="${it.r}" oninput="ed.items[${i}].r=this.value===''?'':+this.value"></div></div>`).join('')}
 <button class="btn full" onclick="rep=null;sheet='pick';draw()">+ Add exercise</button><button class="btn p full" onclick="saveEd()">Save routine</button><button class="btn full" onclick="ed=null;view='rt';draw()">Cancel</button>`}
     const fmtS = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
     const ssEnd = (L, i) => !!ssLab(L, i) && !(L[i + 1] && L[i + 1].ss === L[i].ss);
@@ -469,6 +478,8 @@ ${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'bord
     const rsv = (L, i) => L[i].bs || 0;
     function rsT(L, i, d) { L[i].bs = Math.max(0, rsv(L, i) + d) }
     function rsRow(ref, L, i, t, sv) { return `<div class="row" style="margin-top:8px"><span class="mute sp">Rest before the next exercise</span><button class="btn" onclick="rsT(${ref},${i},-15,'${t}');${sv ? 'save();' : ''}draw()">−15</button><b>${fmtS(rsv(L, i, t))}</b><button class="btn" onclick="rsT(${ref},${i},15,'${t}');${sv ? 'save();' : ''}draw()">+15</button></div>` }
+    const SC = ['#f08c00', '#12b886', '#e64980', '#7048e8', '#228be6', '#82c91e'];
+    const ssCol = (L, i) => { const l = ssLab(L, i); return l ? SC[(l.charCodeAt(0) - 65) % SC.length] : '' };
     function ssLab(L, i) { const s = L[i].ss; if (!s) return ''; const a = i > 0 && L[i - 1].ss === s, b = L[i + 1] && L[i + 1].ss === s; if (!a && !b) return ''; let n = 0; for (let k = 0; k <= i; k++) { if (L[k].ss && (k === 0 || L[k - 1].ss !== L[k].ss) && L[k + 1] && L[k + 1].ss === L[k].ss) n++ } return String.fromCharCode(64 + n) }
     function ssT(L, i) { const it = L[i], p = L[i - 1]; if (!p) return; if (it.ss && it.ss === p.ss) { it.ss = 0; return } const g = p.ss || Date.now(), old = it.ss; if (old) L.forEach(x => { if (x.ss === old) x.ss = g }); p.ss = g; it.ss = g }
     function picker() {
