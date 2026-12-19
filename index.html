@@ -176,6 +176,25 @@
       min-width: 0
     }
 
+    .dh {
+      flex: none;
+      width: 26px;
+      align-self: stretch;
+      display: grid;
+      place-items: center;
+      color: var(--mute);
+      font-size: 20px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-left: -4px
+    }
+
+    .dh:active {
+      cursor: grabbing
+    }
+
     .th {
       width: 38px;
       height: 38px;
@@ -465,12 +484,34 @@ ${A.items.length ? `<div class="card" style="margin-top:10px"><div class="row"><
     function setT(k) { if (ed.items.length && ed.t !== k) return; ed.t = k; draw() }
     function saveEd() { const nm = ed.name.trim(); if (!nm || !ed.items.length) { emsg = 'Add a name and at least one exercise first'; draw(); return } ed.name = nm; S.rt = S.rt || []; if (ed.id) { S.rt = S.rt.map(x => x.id === ed.id ? ed : x) } else { ed.id = Date.now(); S.rt.push(ed) } save(); emsg = ''; ed = null; view = 'rt'; draw() }
     function rtv() { const R = S.rt || []; return `<div class="row"><h1 class="sp">Routines</h1><button class="btn p" onclick="newRt()">+ New</button></div>${R.length ? R.map(r => `<div class="card"><div class="row"><div class="th" style="background:${col(r.t)}">${T[r.t].e}</div><div class="sp"><b>${esc(r.name)}</b><div class="mute">${T[r.t].l} · ${r.items.length} items · ${r.items.reduce((x, i) => x + i.c, 0)} sets</div></div></div><div class="mute" style="margin:6px 0">${r.items.map((i, k) => (k ? (i.ss && r.items[k - 1].ss === i.ss ? ' + ' : ' · ') : '') + esc(i.n) + ' ' + i.c + (i.r ? '×' + i.r : ' sets')).join('')}</div><div class="row">${S.act ? '<span class="mute sp">Finish or discard your current session to start this</span>' : `<button class="btn p sp" onclick="runRt(${r.id})">Start</button>`}<button class="btn" onclick="editRt(${r.id})">Edit</button><button class="btn" onclick="arm('r${r.id}',()=>{S.rt=S.rt.filter(x=>x.id!==${r.id});save();draw()})">${armed === 'r' + r.id ? 'Sure?' : '🗑'}</button></div></div>`).join('') : '<div class="card mute">No routines yet. Tap + New to build one, for example Push Day or Barre Class.</div>'}` }
+    function blocks(L) { const B = []; for (let i = 0; i < L.length;) { let j = i; if (L[i].ss) while (L[j + 1] && L[j + 1].ss === L[i].ss) j++; B.push([i, j]); i = j + 1 } return B }
+    function dstart(e, i) {
+      e.preventDefault(); const h = e.currentTarget, cards = [...document.querySelectorAll('.dc')], B = blocks(ed.items), bi = B.findIndex(b => i >= b[0] && i <= b[1]), blk = B[bi], sy = () => window.scrollY;
+      const R = B.map(b => ({ t: cards[b[0]].getBoundingClientRect().top + sy(), b: cards[b[1]].getBoundingClientRect().bottom + sy() }));
+      const y0 = e.clientY + sy(), H = R[bi].b - R[bi].t + 10, els = cards.slice(blk[0], blk[1] + 1);
+      let cy = e.clientY, to = bi, tm = null;
+      try { h.setPointerCapture(e.pointerId) } catch (_) { }
+      els.forEach(c => { c.style.position = 'relative'; c.style.zIndex = 5; c.style.boxShadow = '0 8px 22px rgba(0,0,0,.3)'; c.style.transition = 'none' });
+      function upd() {
+        const dy = cy + sy() - y0; els.forEach(c => c.style.transform = `translateY(${dy}px)`);
+        const mid = (R[bi].t + R[bi].b) / 2 + dy; to = 0; R.forEach((r, k) => { if (k !== bi && (r.t + r.b) / 2 < mid) to++ });
+        B.forEach((b, k) => { if (k === bi) return; const sh = (k < bi && k >= to) ? H : (k > bi && k <= to) ? -H : 0; for (let n = b[0]; n <= b[1]; n++) { cards[n].style.transition = 'transform .15s'; cards[n].style.transform = sh ? `translateY(${sh}px)` : '' } })
+      }
+      function end() {
+        clearInterval(tm); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end);
+        const rest = B.filter((_, k) => k !== bi); rest.splice(to, 0, blk); const L = ed.items, N = []; rest.forEach(b => { for (let n = b[0]; n <= b[1]; n++)N.push(L[n]) }); ed.items = N; draw()
+      }
+      function mv(ev) { cy = ev.clientY; upd() }
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+      tm = setInterval(() => { const v = innerHeight; if (cy < 80) scrollBy(0, -12); else if (cy > v - 80) scrollBy(0, 12); else return; upd() }, 16);
+      upd()
+    }
     function edv() {
       const t = ed.t; return `<h1>${ed.id ? 'Edit' : 'New'} routine</h1>${emsg ? `<div style="color:#d33;margin-bottom:8px">${emsg}</div>` : ''}
 <input class="q" placeholder="Routine name, e.g. Push Day" value="${esc(ed.name)}" oninput="ed.name=this.value">
 <div class="row">${Object.keys(T).map(k => `<button class="btn ${k === t ? 'p' : ''}" style="flex:1;padding:8px 4px" onclick="setT('${k}')">${T[k].e} ${T[k].l}</button>`).join('')}</div>
 <div class="mute" style="margin:6px 0 10px">${ed.items.length ? 'Remove all exercises to change the session type' : 'Choose the session type first'}</div>
-${ed.items.map((it, i) => `<div class="card" style="${ssLab(ed.items, i) ? 'border-left:6px solid ' + ssCol(ed.items, i) + (ssMid(ed.items, i) ? ';margin-bottom:3px' : '') : ''}"><div class="ex"><div class="th" style="background:${col(t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${esc(it.n)}</b>${ssLab(ed.items, i) ? `<div class="mute" style="color:${ssCol(ed.items, i)};font-weight:700">Superset ${ssLab(ed.items, i)}</div>` : ''}</div>${t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(ed.items,${i});draw()">${it.ss && it.ss === ed.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="rep=${i};sheet='pick';draw()">🔄</button><button class="btn" onclick="ed.items.splice(${i},1);draw()">✕</button></div><div class="row"><span class="mute">Sets</span><button class="btn" onclick="ed.items[${i}].c=Math.max(1,ed.items[${i}].c-1);draw()">−</button><b>${it.c}</b><button class="btn" onclick="ed.items[${i}].c++;draw()">+</button><span class="sp"></span><span class="mute">Target ${fl(t, 1)}</span><input class="q" style="width:76px;margin:0;text-align:center" type="number" inputmode="decimal" value="${it.r}" oninput="ed.items[${i}].r=this.value===''?'':+this.value"></div></div>`).join('')}
+${ed.items.map((it, i) => `<div class="card dc" style="${ssLab(ed.items, i) ? 'border-left:6px solid ' + ssCol(ed.items, i) + (ssMid(ed.items, i) ? ';margin-bottom:3px' : '') : ''}"><div class="ex">${ed.items.length > 1 ? `<div class="dh" onpointerdown="dstart(event,${i})" title="Drag to reorder">☰</div>` : ''}<div class="th" style="background:${col(t)}">${GE[it.g] || '⭐'}</div><div class="sp"><b>${esc(it.n)}</b>${ssLab(ed.items, i) ? `<div class="mute" style="color:${ssCol(ed.items, i)};font-weight:700">Superset ${ssLab(ed.items, i)}</div>` : ''}</div>${t === 'weights' && i > 0 ? `<button class="btn" onclick="ssT(ed.items,${i});draw()">${it.ss && it.ss === ed.items[i - 1].ss ? '🔗 Linked' : '🔗 Link'}</button>` : ''}<button class="btn" onclick="rep=${i};sheet='pick';draw()">🔄</button><button class="btn" onclick="ed.items.splice(${i},1);draw()">✕</button></div><div class="row"><span class="mute">Sets</span><button class="btn" onclick="ed.items[${i}].c=Math.max(1,ed.items[${i}].c-1);draw()">−</button><b>${it.c}</b><button class="btn" onclick="ed.items[${i}].c++;draw()">+</button><span class="sp"></span><span class="mute">Target ${fl(t, 1)}</span><input class="q" style="width:76px;margin:0;text-align:center" type="number" inputmode="decimal" value="${it.r}" oninput="ed.items[${i}].r=this.value===''?'':+this.value"></div></div>`).join('')}
 <button class="btn full" onclick="rep=null;sheet='pick';draw()">+ Add exercise</button><button class="btn p full" onclick="saveEd()">Save routine</button><button class="btn full" onclick="ed=null;view='rt';draw()">Cancel</button>`}
     const fmtS = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
     const ssEnd = (L, i) => !!ssLab(L, i) && !(L[i + 1] && L[i + 1].ss === L[i].ss);
